@@ -76,8 +76,14 @@ function setupMothForm() {
 
   const errorMessage = document.getElementById('form-error');
   const submitButton = form.querySelector('button[type="submit"]');
+  const imageInput = form.elements.image;
+  const imageLabel = document.querySelector('label[for="moth-image"]');
   const editingId = new URLSearchParams(window.location.search).get('id');
   let isSaving = false;
+
+  imageInput.addEventListener('change', () => {
+    imageLabel.textContent = imageInput.files[0] ? imageInput.files[0].name : 'Upload image file';
+  });
 
   if (editingId !== null) {
     document.title = 'Edit a Moth';

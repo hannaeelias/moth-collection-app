@@ -227,6 +227,195 @@ body {
   clip-path: inset(50%);
 }
 
+.add-moth-page {
+  width: min(100% - 2rem, 746px);
+  margin: 1rem auto 2rem;
+}
+
+.moth-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.85rem;
+  background: var(--moth-panel);
+}
+
+.image-upload-field {
+  position: relative;
+  display: grid;
+  min-height: 290px;
+  place-items: center;
+  background: var(--moth-inner);
+}
+
+.image-upload-label {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  place-items: center;
+  color: var(--moth-dark);
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 900;
+  overflow-wrap: anywhere;
+  text-align: center;
+  cursor: pointer;
+}
+
+#moth-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.image-upload-field:focus-within {
+  outline: 2px solid var(--moth-dark);
+  outline-offset: 2px;
+}
+
+.image-upload-field #image-edit-help {
+  position: absolute;
+  top: 100%;
+  margin: 0.3rem 0;
+  color: var(--moth-muted);
+  font-size: 0.8rem;
+}
+
+.moth-form-fields {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.moth-form-field {
+  display: flex;
+  min-height: 3.8rem;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.5rem 0.75rem;
+  background: var(--moth-inner);
+}
+
+.moth-form-field label {
+  color: var(--moth-dark);
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.moth-form-field input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline-color: var(--moth-dark);
+  background: transparent;
+  color: var(--moth-dark);
+  font: inherit;
+}
+
+.favourite-field {
+  position: relative;
+  min-height: 3.8rem;
+}
+
+.favourite-field input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.favourite-field label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  cursor: pointer;
+}
+
+.favourite-heart::before {
+  color: var(--moth-heart);
+  content: "♡";
+  font-family: Arial, sans-serif;
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+#moth-favourite:checked + label .favourite-heart::before {
+  content: "♥";
+}
+
+#moth-favourite:focus-visible + label {
+  outline: 2px solid var(--moth-dark);
+  outline-offset: 2px;
+}
+
+.moth-notes-field {
+  grid-column: 1 / -1;
+  min-height: 9.5rem;
+  background: var(--moth-inner);
+}
+
+.moth-notes-field textarea {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 9.5rem;
+  resize: vertical;
+  border: 0;
+  padding: 0.85rem 1rem;
+  outline-color: var(--moth-dark);
+  background: transparent;
+  color: var(--moth-dark);
+  font: inherit;
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.moth-notes-field textarea::placeholder {
+  color: var(--moth-dark);
+  opacity: 1;
+}
+
+.form-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--moth-dark);
+  font-weight: 700;
+}
+
+.create-moth-button,
+.home-page-button {
+  justify-self: end;
+  border: 0;
+  padding: 0.55rem 0.9rem;
+  background: var(--moth-accent);
+  color: var(--moth-dark);
+  font: inherit;
+  font-weight: 900;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.create-moth-button {
+  grid-column: 2;
+}
+
+.home-page-button {
+  display: table;
+  margin: 0.5rem 0 0 auto;
+}
+
+.create-moth-button:hover,
+.create-moth-button:focus-visible,
+.home-page-button:hover,
+.home-page-button:focus-visible {
+  background: var(--moth-muted);
+  color: var(--moth-background);
+}
+
 @media (max-width: 560px) {
   .site-header {
     padding: 1rem;
@@ -244,6 +433,31 @@ body {
   .header-moth {
     width: 76px;
     height: 82px;
+  }
+
+  .add-moth-page {
+    width: min(100% - 1rem, 746px);
+    margin-top: 0.75rem;
+  }
+
+  .moth-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .image-upload-field {
+    min-height: 210px;
+  }
+
+  .moth-form-fields {
+    grid-template-rows: repeat(4, minmax(3.8rem, auto));
+  }
+
+  .moth-notes-field {
+    grid-column: 1;
+  }
+
+  .create-moth-button {
+    grid-column: 1;
   }
 
   .collection-page {

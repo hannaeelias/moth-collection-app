@@ -4,41 +4,54 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Add a Moth</title>
+  <link rel="stylesheet" href="style.css">
   <script src="moth-logic.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1 id="form-title">Add a Moth</h1>
-    <form id="moth-form" novalidate>
-      <div>
-        <label for="moth-image">Moth image</label>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-copy">
+        <h1>Moth Collection</h1>
+        <p>Digital journal for collecting and managing moths.</p>
+      </div>
+      <img class="header-moth" src="logo-moth.png" alt="">
+    </div>
+  </header>
+  <main class="add-moth-page">
+    <h2 class="visually-hidden" id="form-title">Add a Moth</h2>
+    <form class="moth-form" id="moth-form" novalidate>
+      <div class="image-upload-field">
+        <label class="image-upload-label" for="moth-image">Upload image<br>file</label>
         <input type="file" id="moth-image" name="image" accept="image/*">
         <p id="image-edit-help" hidden>Choose a new image to replace the current one, or leave this blank to keep it.</p>
       </div>
-      <div>
-        <label for="moth-name">Name</label>
-        <input type="text" id="moth-name" name="name" required>
+      <div class="moth-form-fields">
+        <div class="moth-form-field">
+          <label for="moth-name">Name:</label>
+          <input type="text" id="moth-name" name="name" required>
+        </div>
+        <div class="moth-form-field">
+          <label for="moth-colour">Colour:</label>
+          <input type="text" id="moth-colour" name="colour" required>
+        </div>
+        <div class="moth-form-field">
+          <label for="moth-wingspan">Wingspan:</label>
+          <input type="number" id="moth-wingspan" name="wingspan" min="0.01" step="any" required>
+        </div>
+        <div class="moth-form-field favourite-field">
+          <input type="checkbox" id="moth-favourite" name="favourite">
+          <label for="moth-favourite">Favourite <span class="favourite-heart" aria-hidden="true"></span></label>
+        </div>
       </div>
-      <div>
-        <label for="moth-colour">Colour</label>
-        <input type="text" id="moth-colour" name="colour" required>
+      <div class="moth-notes-field">
+        <label class="visually-hidden" for="moth-notes">Notes</label>
+        <textarea id="moth-notes" name="notes" rows="5" placeholder="Write your notes here..."></textarea>
       </div>
-      <div>
-        <label for="moth-wingspan">Wingspan</label>
-        <input type="number" id="moth-wingspan" name="wingspan" min="0.01" step="any" required>
-      </div>
-      <div>
-        <label for="moth-notes">Notes</label>
-        <textarea id="moth-notes" name="notes" rows="5"></textarea>
-      </div>
-      <div>
-        <input type="checkbox" id="moth-favourite" name="favourite">
-        <label for="moth-favourite">Favourite</label>
-      </div>
-      <p id="form-error" role="alert" aria-live="polite"></p>
-      <button type="submit">Create</button>
+      <p class="form-error" id="form-error" role="alert" aria-live="polite"></p>
+      <button class="create-moth-button" type="submit">Create</button>
     </form>
+    <a class="home-page-button" href="index.html">Home page</a>
   </main>
 </body>
 </html>
