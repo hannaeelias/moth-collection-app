@@ -11,9 +11,26 @@
   <main>
     <h1>Moth created</h1>
     <button type="button" id="add-moth">Add a Moth</button>
+    <div>
+      <label for="moth-search">Search moths by name</label>
+      <input type="search" id="moth-search">
+    </div>
+    <div>
+      <label for="moth-sort">Sort by</label>
+      <select id="moth-sort">
+        <option value="name-asc">Name A–Z</option>
+        <option value="name-desc">Name Z–A</option>
+        <option value="date-newest">Date added — newest first</option>
+        <option value="date-oldest">Date added — oldest first</option>
+        <option value="wingspan-smallest">Wingspan — smallest first</option>
+        <option value="wingspan-biggest">Wingspan — biggest first</option>
+        <option value="favourites-first">Favourites first</option>
+      </select>
+    </div>
     <section aria-labelledby="moths-heading">
       <h2 id="moths-heading">Your moths</h2>
       <p id="empty-state">No moths have been added yet.</p>
+      <p id="no-results" role="status" hidden>No moths match your search.</p>
       <p id="list-error" role="alert" aria-live="polite"></p>
       <ul id="moth-list"></ul>
     </section>

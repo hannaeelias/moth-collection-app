@@ -183,14 +183,22 @@ function renderMoths() {
   }
 
   const emptyState = document.getElementById('empty-state');
+  const noResults = document.getElementById('no-results');
   const listError = document.getElementById('list-error');
+  const searchTerm = document.getElementById('moth-search').value.trim().toLowerCase();
+  const sortOrder = document.getElementById('moth-sort').value;
   mothList.replaceChildren();
 
   try {
     const moths = readMoths();
     emptyState.hidden = moths.length > 0;
+    const filteredMoths = moths.filter((moth) =>
+      moth.name.toLowerCase().includes(searchTerm)
+    );
+    const displayedMoths = sortMoths(filteredMoths, sortOrder);
+    noResults.hidden = moths.length === 0 || filteredMoths.length > 0;
 
-    moths.forEach((moth) => {
+    displayedMoths.forEach((moth) => {
       const listItem = document.createElement('li');
       const link = document.createElement('a');
       link.href = `moth-details.html?id=${encodeURIComponent(moth.id)}`;
@@ -219,6 +227,54 @@ function renderMoths() {
     emptyState.hidden = true;
     listError.textContent = `Unable to load moths: ${error.message}`;
   }
+}
+
+function sortMoths(moths, sortOrder) {
+  const sortedMoths = moths.slice();
+
+  switch (sortOrder) {
+    case 'name-desc':
+      sortedMoths.sort((first, second) =>
+        second.name.toLowerCase().localeCompare(first.name.toLowerCase())
+      );
+      break;
+    case 'date-newest':
+      sortedMoths.sort((first, second) =>
+        Date.parse(second.dateAdded) - Date.parse(first.dateAdded)
+      );
+      break;
+    case 'date-oldest':
+      sortedMoths.sort((first, second) =>
+        Date.parse(first.dateAdded) - Date.parse(second.dateAdded)
+      );
+      break;
+    case 'wingspan-smallest':
+      sortedMoths.sort((first, second) => first.wingspan - second.wingspan);
+      break;
+    case 'wingspan-biggest':
+      sortedMoths.sort((first, second) => second.wingspan - first.wingspan);
+      break;
+    case 'favourites-first':
+      sortedMoths.sort((first, second) => Number(second.favourite) - Number(first.favourite));
+      break;
+    default:
+      sortedMoths.sort((first, second) =>
+        first.name.toLowerCase().localeCompare(second.name.toLowerCase())
+      );
+  }
+
+  return sortedMoths;
+}
+
+function setupMothCollectionControls() {
+  const searchInput = document.getElementById('moth-search');
+  const sortControl = document.getElementById('moth-sort');
+  if (!searchInput || !sortControl) {
+    return;
+  }
+
+  searchInput.addEventListener('input', renderMoths);
+  sortControl.addEventListener('change', renderMoths);
 }
 
 function initializeExampleMoth() {
@@ -328,6 +384,7 @@ function setupMothActions() {
 
 setupMothForm();
 initializeExampleMoth();
+setupMothCollectionControls();
 renderMoths();
 renderMothDetails();
 setupMothActions();
