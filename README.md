@@ -22,3 +22,11 @@ All additions and changes are checked and tested by me
 -HTML
 -CSS
 -JavaScript
+
+## Testing
+
+The project uses Node.js's built-in test runner to automatically test the moth business logic.
+
+To run all automated tests, open a terminal in the project folder and run:
+
+node --test tests\moth-logic.test.js.

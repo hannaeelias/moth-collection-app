@@ -382,10 +382,44 @@ function setupMothActions() {
   });
 }
 
+function setupMothNavigation() {
+  const navigation = document.getElementById('moth-navigation');
+  if (!navigation) {
+    return;
+  }
+
+  const previousButton = document.getElementById('previous-moth');
+  const nextButton = document.getElementById('next-moth');
+  const mothId = new URLSearchParams(window.location.search).get('id');
+  const errorMessage = document.getElementById('details-error');
+
+  try {
+    const moths = readMoths();
+    const currentIndex = moths.findIndex((moth) => moth.id === mothId);
+    if (moths.length <= 1 || currentIndex === -1) {
+      return;
+    }
+
+    navigation.hidden = false;
+    previousButton.addEventListener('click', () => {
+      const previousIndex = (currentIndex - 1 + moths.length) % moths.length;
+      window.location.href = `moth-details.html?id=${encodeURIComponent(moths[previousIndex].id)}`;
+    });
+    nextButton.addEventListener('click', () => {
+      const nextIndex = (currentIndex + 1) % moths.length;
+      window.location.href = `moth-details.html?id=${encodeURIComponent(moths[nextIndex].id)}`;
+    });
+  } catch (error) {
+    errorMessage.textContent = `Unable to load moth navigation: ${error.message}`;
+    errorMessage.hidden = false;
+  }
+}
+
 setupMothForm();
 initializeExampleMoth();
 setupMothCollectionControls();
 renderMoths();
 renderMothDetails();
 setupMothActions();
+setupMothNavigation();
 setupAddMothButton();
