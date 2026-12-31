@@ -3,11 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Moth Created</title>
+  <title>Moth Collection</title>
+  <script src="script.js" defer></script>
 </head>
 <body>
   <main>
     <h1>Moth created</h1>
+    <section aria-labelledby="moths-heading">
+      <h2 id="moths-heading">Your moths</h2>
+      <p id="empty-state">No moths have been added yet.</p>
+      <p id="list-error" role="alert" aria-live="polite"></p>
+      <ul id="moth-list"></ul>
+    </section>
   </main>
 </body>
 </html>

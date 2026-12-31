@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Add a Moth</title>
+  <script src="script.js" defer></script>
 </head>
 <body>
   <main>
     <h1>Add a Moth</h1>
-    <form action="index.html" method="get">
+    <form id="moth-form" novalidate>
       <div>
         <label for="moth-image">Moth image</label>
         <input type="file" id="moth-image" name="image" accept="image/*">
@@ -29,6 +30,7 @@
         <input type="checkbox" id="moth-favourite" name="favourite">
         <label for="moth-favourite">Favourite</label>
       </div>
+      <p id="form-error" role="alert" aria-live="polite"></p>
       <button type="submit">Create</button>
     </form>
   </main>
