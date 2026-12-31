@@ -16,7 +16,8 @@ function readMoths() {
     typeof moth.wingspan !== 'number' ||
     typeof moth.favourite !== 'boolean' ||
     typeof moth.dateAdded !== 'string' ||
-    typeof moth.image !== 'string'
+    typeof moth.image !== 'string' ||
+    (moth.notes !== undefined && typeof moth.notes !== 'string')
   );
 
   if (invalidMoths) {
@@ -88,6 +89,7 @@ function setupMothForm() {
     const colour = form.elements.colour.value.trim();
     const wingspanText = form.elements.wingspan.value;
     const wingspan = Number(wingspanText);
+    const notes = form.elements.notes.value;
     const errors = [];
 
     if (!name) {
@@ -117,6 +119,7 @@ function setupMothForm() {
         name,
         colour,
         wingspan,
+        notes,
         favourite: form.elements.favourite.checked,
         dateAdded: new Date().toISOString()
       });
@@ -147,25 +150,29 @@ function renderMoths() {
 
     moths.forEach((moth) => {
       const listItem = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = `moth-details.html?id=${encodeURIComponent(moth.id)}`;
+
       const name = document.createElement('h3');
       name.textContent = moth.name;
-      listItem.append(name);
+      link.append(name);
 
       if (moth.image.startsWith('data:image/')) {
         const image = document.createElement('img');
         image.src = moth.image;
         image.alt = `Image of ${moth.name}`;
-        listItem.append(image);
+        link.append(image);
       }
 
       const details = document.createElement('p');
       details.textContent = `Colour: ${moth.colour}; Wingspan: ${moth.wingspan}; Favourite: ${moth.favourite ? 'Yes' : 'No'}`;
-      listItem.append(details);
+      link.append(details);
 
       const dateAdded = document.createElement('time');
       dateAdded.dateTime = moth.dateAdded;
       dateAdded.textContent = `Date added: ${new Date(moth.dateAdded).toLocaleDateString()}`;
-      listItem.append(dateAdded);
+      link.append(dateAdded);
+      listItem.append(link);
       mothList.append(listItem);
     });
   } catch (error) {
@@ -174,5 +181,49 @@ function renderMoths() {
   }
 }
 
+function renderMothDetails() {
+  const details = document.getElementById('moth-details');
+  if (!details) {
+    return;
+  }
+
+  const errorMessage = document.getElementById('details-error');
+  const mothId = new URLSearchParams(window.location.search).get('id');
+
+  try {
+    const moth = readMoths().find((savedMoth) => savedMoth.id === mothId);
+    if (!moth) {
+      errorMessage.textContent = 'Moth not found. It may have been removed from the collection.';
+      errorMessage.hidden = false;
+      return;
+    }
+
+    document.getElementById('details-name').textContent = moth.name;
+    document.getElementById('details-colour').textContent = moth.colour;
+    document.getElementById('details-wingspan').textContent = String(moth.wingspan);
+    document.getElementById('details-notes').textContent = moth.notes && moth.notes.trim()
+      ? moth.notes
+      : 'No notes added.';
+    document.getElementById('details-favourite').textContent = moth.favourite ? 'Yes' : 'No';
+
+    const dateAdded = document.getElementById('details-date-added');
+    dateAdded.dateTime = moth.dateAdded;
+    dateAdded.textContent = new Date(moth.dateAdded).toLocaleDateString();
+
+    const image = document.getElementById('details-image');
+    if (moth.image.startsWith('data:image/')) {
+      image.src = moth.image;
+      image.alt = `Image of ${moth.name}`;
+      image.hidden = false;
+    }
+
+    details.hidden = false;
+  } catch (error) {
+    errorMessage.textContent = `Unable to load moth details: ${error.message}`;
+    errorMessage.hidden = false;
+  }
+}
+
 setupMothForm();
 renderMoths();
+renderMothDetails();

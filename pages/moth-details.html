@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moth Details</title>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Moth Details</h1>
+    <p id="details-error" role="alert" aria-live="polite" hidden></p>
+    <section id="moth-details" aria-labelledby="details-name" hidden>
+      <h2 id="details-name"></h2>
+      <img id="details-image" alt="" hidden>
+      <dl>
+        <dt>Colour</dt>
+        <dd id="details-colour"></dd>
+        <dt>Wingspan</dt>
+        <dd id="details-wingspan"></dd>
+        <dt>Notes</dt>
+        <dd id="details-notes"></dd>
+        <dt>Favourite</dt>
+        <dd id="details-favourite"></dd>
+        <dt>Date added</dt>
+        <dd><time id="details-date-added"></time></dd>
+      </dl>
+    </section>
+    <a href="index.html">Back to collection</a>
+  </main>
+</body>
+</html>
