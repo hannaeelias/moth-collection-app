@@ -8,11 +8,12 @@
 </head>
 <body>
   <main>
-    <h1>Add a Moth</h1>
+    <h1 id="form-title">Add a Moth</h1>
     <form id="moth-form" novalidate>
       <div>
         <label for="moth-image">Moth image</label>
         <input type="file" id="moth-image" name="image" accept="image/*">
+        <p id="image-edit-help" hidden>Choose a new image to replace the current one, or leave this blank to keep it.</p>
       </div>
       <div>
         <label for="moth-name">Name</label>

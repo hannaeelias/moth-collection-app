@@ -76,7 +76,32 @@ function setupMothForm() {
 
   const errorMessage = document.getElementById('form-error');
   const submitButton = form.querySelector('button[type="submit"]');
+  const editingId = new URLSearchParams(window.location.search).get('id');
   let isSaving = false;
+
+  if (editingId !== null) {
+    document.title = 'Edit a Moth';
+    document.getElementById('form-title').textContent = 'Edit a Moth';
+    submitButton.textContent = 'Save Changes';
+
+    try {
+      const moth = readMoths().find((savedMoth) => savedMoth.id === editingId);
+      if (!moth) {
+        throw new Error('Moth not found.');
+      }
+
+      form.elements.name.value = moth.name;
+      form.elements.colour.value = moth.colour;
+      form.elements.wingspan.value = String(moth.wingspan);
+      form.elements.notes.value = moth.notes || '';
+      form.elements.favourite.checked = moth.favourite;
+      document.getElementById('image-edit-help').hidden = false;
+    } catch (error) {
+      errorMessage.textContent = `Unable to load moth for editing: ${error.message}`;
+      submitButton.disabled = true;
+      return;
+    }
+  }
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -112,20 +137,47 @@ function setupMothForm() {
 
     try {
       const moths = readMoths();
-      const image = await readImage(form.elements.image.files[0]);
-      moths.push({
-        id: createUniqueId(moths),
-        image,
-        name,
-        colour,
-        wingspan,
-        notes,
-        favourite: form.elements.favourite.checked,
-        dateAdded: new Date().toISOString()
-      });
+      const existingIndex = editingId === null
+        ? -1
+        : moths.findIndex((moth) => moth.id === editingId);
+      if (editingId !== null && existingIndex === -1) {
+        throw new Error('Moth not found.');
+      }
+
+      const existingMoth = existingIndex === -1 ? null : moths[existingIndex];
+      const imageFile = form.elements.image.files[0];
+      let image = existingMoth ? existingMoth.image : '';
+      if (imageFile) {
+        image = await readImage(imageFile);
+      }
+
+      if (existingMoth) {
+        moths[existingIndex] = {
+          ...existingMoth,
+          image,
+          name,
+          colour,
+          wingspan,
+          notes,
+          favourite: form.elements.favourite.checked
+        };
+      } else {
+        moths.push({
+          id: createUniqueId(moths),
+          image,
+          name,
+          colour,
+          wingspan,
+          notes,
+          favourite: form.elements.favourite.checked,
+          dateAdded: new Date().toISOString()
+        });
+      }
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(moths));
-      window.location.href = 'index.html';
+      window.location.href = existingMoth
+        ? `moth-details.html?id=${encodeURIComponent(existingMoth.id)}`
+        : 'index.html';
     } catch (error) {
       errorMessage.textContent = `Unable to save moth: ${error.message}`;
       isSaving = false;
@@ -224,6 +276,41 @@ function renderMothDetails() {
   }
 }
 
+function setupMothActions() {
+  const details = document.getElementById('moth-details');
+  if (!details) {
+    return;
+  }
+
+  const errorMessage = document.getElementById('details-error');
+  const mothId = new URLSearchParams(window.location.search).get('id');
+
+  document.getElementById('edit-moth').addEventListener('click', () => {
+    window.location.href = `add-moth.html?id=${encodeURIComponent(mothId)}`;
+  });
+
+  document.getElementById('delete-moth').addEventListener('click', () => {
+    if (!window.confirm('Are you sure you want to delete this moth?')) {
+      return;
+    }
+
+    try {
+      const moths = readMoths();
+      const remainingMoths = moths.filter((moth) => moth.id !== mothId);
+      if (remainingMoths.length === moths.length) {
+        throw new Error('Moth not found.');
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(remainingMoths));
+      window.location.href = 'index.html';
+    } catch (error) {
+      errorMessage.textContent = `Unable to delete moth: ${error.message}`;
+      errorMessage.hidden = false;
+    }
+  });
+}
+
 setupMothForm();
 renderMoths();
 renderMothDetails();
+setupMothActions();
