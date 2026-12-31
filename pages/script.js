@@ -115,17 +115,7 @@ function setupMothForm() {
     const wingspanText = form.elements.wingspan.value;
     const wingspan = Number(wingspanText);
     const notes = form.elements.notes.value;
-    const errors = [];
-
-    if (!name) {
-      errors.push('name empty');
-    }
-    if (!colour) {
-      errors.push('colour empty');
-    }
-    if (!wingspanText || !Number.isFinite(wingspan) || wingspan <= 0) {
-      errors.push('wingspan must be a positive number');
-    }
+    const errors = window.MothLogic.validateMoth({ name, colour, wingspan: wingspanText });
 
     if (errors.length > 0) {
       errorMessage.textContent = errors.join('; ');
@@ -146,7 +136,7 @@ function setupMothForm() {
 
       const existingMoth = existingIndex === -1 ? null : moths[existingIndex];
       const imageFile = form.elements.image.files[0];
-      let image = existingMoth ? existingMoth.image : '';
+      let image = window.MothLogic.imageOrDefault(existingMoth ? existingMoth.image : '');
       if (imageFile) {
         image = await readImage(imageFile);
       }
@@ -209,12 +199,10 @@ function renderMoths() {
       name.textContent = moth.name;
       link.append(name);
 
-      if (moth.image.startsWith('data:image/')) {
-        const image = document.createElement('img');
-        image.src = moth.image;
-        image.alt = `Image of ${moth.name}`;
-        link.append(image);
-      }
+      const image = document.createElement('img');
+      image.src = window.MothLogic.imageOrDefault(moth.image);
+      image.alt = `Image of ${moth.name}`;
+      link.append(image);
 
       const details = document.createElement('p');
       details.textContent = `Colour: ${moth.colour}; Wingspan: ${moth.wingspan}; Favourite: ${moth.favourite ? 'Yes' : 'No'}`;
@@ -263,11 +251,9 @@ function renderMothDetails() {
     dateAdded.textContent = new Date(moth.dateAdded).toLocaleDateString();
 
     const image = document.getElementById('details-image');
-    if (moth.image.startsWith('data:image/')) {
-      image.src = moth.image;
-      image.alt = `Image of ${moth.name}`;
-      image.hidden = false;
-    }
+    image.src = window.MothLogic.imageOrDefault(moth.image);
+    image.alt = `Image of ${moth.name}`;
+    image.hidden = false;
 
     details.hidden = false;
   } catch (error) {
