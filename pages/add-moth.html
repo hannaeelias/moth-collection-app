@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add a Moth</title>
+</head>
+<body>
+  <main>
+    <h1>Add a Moth</h1>
+    <form action="index.html" method="get">
+      <div>
+        <label for="moth-image">Moth image</label>
+        <input type="file" id="moth-image" name="image" accept="image/*">
+      </div>
+      <div>
+        <label for="moth-name">Name</label>
+        <input type="text" id="moth-name" name="name" required>
+      </div>
+      <div>
+        <label for="moth-colour">Colour</label>
+        <input type="text" id="moth-colour" name="colour" required>
+      </div>
+      <div>
+        <label for="moth-wingspan">Wingspan</label>
+        <input type="number" id="moth-wingspan" name="wingspan" min="0.01" step="any" required>
+      </div>
+      <div>
+        <input type="checkbox" id="moth-favourite" name="favourite">
+        <label for="moth-favourite">Favourite</label>
+      </div>
+      <button type="submit">Create</button>
+    </form>
+  </main>
+</body>
+</html>

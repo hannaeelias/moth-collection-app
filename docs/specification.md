@@ -18,12 +18,14 @@ The app should allow users to:
     - Name: alphabetical order (A–Z).
     - Date: newest first or oldest.
     - Wingspan: smallest to largest.
-    
+    - favourite status (favourites first).
+
 ## 3. Moth information
 
 Each moth should have:
 
 - Name
+- Image
 - Colour
 - Wingspan
 - Favourite status
