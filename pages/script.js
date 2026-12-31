@@ -221,6 +221,36 @@ function renderMoths() {
   }
 }
 
+function initializeExampleMoth() {
+  if (!document.getElementById('moth-list') || localStorage.getItem(STORAGE_KEY) !== null) {
+    return;
+  }
+
+  const exampleMoth = {
+    id: createUniqueId([]),
+    image: 'lunar-moth.jpg',
+    name: 'lunar moth',
+    colour: 'green',
+    wingspan: 178,
+    notes: 'The luna moth, also called the American moon moth a group commonly named the giant silk moths.',
+    favourite: false,
+    dateAdded: new Date().toISOString()
+  };
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([exampleMoth]));
+}
+
+function setupAddMothButton() {
+  const button = document.getElementById('add-moth');
+  if (!button) {
+    return;
+  }
+
+  button.addEventListener('click', () => {
+    window.location.href = 'add-moth.html';
+  });
+}
+
 function renderMothDetails() {
   const details = document.getElementById('moth-details');
   if (!details) {
@@ -297,6 +327,8 @@ function setupMothActions() {
 }
 
 setupMothForm();
+initializeExampleMoth();
 renderMoths();
 renderMothDetails();
 setupMothActions();
+setupAddMothButton();
