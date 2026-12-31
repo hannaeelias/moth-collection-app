@@ -197,29 +197,54 @@ function renderMoths() {
     );
     const displayedMoths = sortMoths(filteredMoths, sortOrder);
     noResults.hidden = moths.length === 0 || filteredMoths.length > 0;
+    document.getElementById('collection-count').textContent = `${displayedMoths.length} moth${displayedMoths.length === 1 ? '' : 's'}`;
 
     displayedMoths.forEach((moth) => {
       const listItem = document.createElement('li');
       const link = document.createElement('a');
+      link.className = 'moth-card';
       link.href = `moth-details.html?id=${encodeURIComponent(moth.id)}`;
 
       const name = document.createElement('h3');
+      name.className = 'moth-card-name';
       name.textContent = moth.name;
-      link.append(name);
 
       const image = document.createElement('img');
+      image.className = 'moth-card-image';
       image.src = window.MothLogic.imageOrDefault(moth.image);
       image.alt = `Image of ${moth.name}`;
       link.append(image);
 
-      const details = document.createElement('p');
-      details.textContent = `Colour: ${moth.colour}; Wingspan: ${moth.wingspan}; Favourite: ${moth.favourite ? 'Yes' : 'No'}`;
-      link.append(details);
+      const info = document.createElement('div');
+      info.className = 'moth-card-info';
+      name.textContent = `Name: ${moth.name}`;
+      info.append(name);
+
+      const notes = document.createElement('p');
+      notes.className = 'moth-card-notes';
+      const mothNotes = moth.notes && moth.notes.trim() ? moth.notes.trim() : 'No notes added';
+      const noteWords = mothNotes.split(/\s+/);
+      notes.textContent = `Notes: ${noteWords.length > 9 ? `${noteWords.slice(0, 9).join(' ')}...` : mothNotes}`;
+      info.append(notes);
+
+      const wingspan = document.createElement('p');
+      wingspan.className = 'moth-card-wingspan';
+      wingspan.textContent = `Wingspan: ${moth.wingspan} mm`;
+      info.append(wingspan);
 
       const dateAdded = document.createElement('time');
+      dateAdded.className = 'moth-card-date';
       dateAdded.dateTime = moth.dateAdded;
-      dateAdded.textContent = `Date added: ${new Date(moth.dateAdded).toLocaleDateString()}`;
-      link.append(dateAdded);
+      dateAdded.textContent = `Date: ${new Date(moth.dateAdded).toLocaleDateString()}`;
+      info.append(dateAdded);
+
+      const favourite = document.createElement('span');
+      favourite.className = 'moth-card-favourite';
+      favourite.textContent = moth.favourite ? '♥' : '♡';
+      favourite.setAttribute('role', 'img');
+      favourite.setAttribute('aria-label', moth.favourite ? 'Favourite moth' : 'Not a favourite');
+
+      link.append(info, favourite);
       listItem.append(link);
       mothList.append(listItem);
     });

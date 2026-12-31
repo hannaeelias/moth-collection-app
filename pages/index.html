@@ -4,36 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Moth Collection</title>
+  <link rel="stylesheet" href="style.css">
   <script src="moth-logic.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>Moth created</h1>
-    <button type="button" id="add-moth">Add a Moth</button>
-    <div>
-      <label for="moth-search">Search moths by name</label>
-      <input type="search" id="moth-search">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-copy">
+        <h1>Moth Collection</h1>
+        <p>Digital journal for collecting and managing moths.</p>
+      </div>
+      <img class="header-moth" src="logo-moth.png" alt="">
     </div>
-    <div>
-      <label for="moth-sort">Sort by</label>
-      <select id="moth-sort">
-        <option value="name-asc">Name A–Z</option>
-        <option value="name-desc">Name Z–A</option>
-        <option value="date-newest">Date added — newest first</option>
-        <option value="date-oldest">Date added — oldest first</option>
-        <option value="wingspan-smallest">Wingspan — smallest first</option>
-        <option value="wingspan-biggest">Wingspan — biggest first</option>
-        <option value="favourites-first">Favourites first</option>
-      </select>
-    </div>
-    <section aria-labelledby="moths-heading">
-      <h2 id="moths-heading">Your moths</h2>
+  </header>
+  <main class="collection-page">
+    <section class="collection-controls" aria-label="Search and sort the collection">
+      <div class="search-control">
+        <label class="visually-hidden" for="moth-search">Search moths by name</label>
+        <input type="search" id="moth-search" placeholder="Search">
+      </div>
+      <div class="sort-control">
+        <label class="visually-hidden" for="moth-sort">Sort moths</label>
+        <select id="moth-sort">
+          <option value="name-asc">Name A–Z</option>
+          <option value="name-desc">Name Z–A</option>
+          <option value="date-newest">Date added — newest first</option>
+          <option value="date-oldest">Date added — oldest first</option>
+          <option value="wingspan-smallest">Wingspan — smallest first</option>
+          <option value="wingspan-biggest">Wingspan — biggest first</option>
+          <option value="favourites-first">Favourites first</option>
+        </select>
+      </div>
+    </section>
+    <section class="collection-shelf" aria-labelledby="moths-heading">
+      <div class="shelf-heading">
+        <h2 id="moths-heading">Shelf</h2>
+        <span id="collection-count"></span>
+      </div>
       <p id="empty-state">No moths have been added yet.</p>
       <p id="no-results" role="status" hidden>No moths match your search.</p>
       <p id="list-error" role="alert" aria-live="polite"></p>
       <ul id="moth-list"></ul>
     </section>
+    <button type="button" id="add-moth">Add a Moth</button>
   </main>
 </body>
 </html>
