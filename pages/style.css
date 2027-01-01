@@ -92,6 +92,29 @@ body {
   margin-bottom: 0.75rem;
 }
 
+.fun-fact {
+  margin-top: 0.75rem;
+}
+
+.fun-fact h2 {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  background: var(--moth-inner);
+  color: var(--moth-dark);
+  font-size: 1.1rem;
+}
+
+.fun-fact-content {
+  padding: 0.7rem 0.85rem;
+  background: var(--moth-panel);
+}
+
+.fun-fact p {
+  margin: 0;
+  color: var(--moth-muted);
+  font-weight: 700;
+}
+
 .search-control input,
 .sort-control select {
   width: 100%;

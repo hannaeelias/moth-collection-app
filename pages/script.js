@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'moths';
+const FACT_INDEX_KEY = 'moth-fact-index';
 
 function readMoths() {
   const savedMoths = localStorage.getItem(STORAGE_KEY);
@@ -449,6 +450,44 @@ function setupMothCollectionControls() {
   sortControl.addEventListener('change', renderMoths);
 }
 
+async function setupFunFact() {
+  const factText = document.getElementById('fun-fact-text');
+  const factError = document.getElementById('fun-fact-error');
+  if (!factText || !factError) {
+    return;
+  }
+
+  try {
+    const response = await fetch('facts-moth.txt');
+    if (!response.ok) {
+      throw new Error(`Unable to load moth facts (${response.status}).`);
+    }
+
+    const facts = (await response.text())
+      .split(/\r?\n\s*\r?\n/)
+      .map((fact) => fact.trim())
+      .filter(Boolean)
+      .map((fact) => fact.replace(/^\d+\.\s*/, ''));
+    if (facts.length === 0) {
+      throw new Error('No moth facts were found.');
+    }
+
+    const storedIndex = localStorage.getItem(FACT_INDEX_KEY);
+    const lastIndex = storedIndex === null ? -1 : Number(storedIndex);
+    const nextIndex = Number.isInteger(lastIndex) && lastIndex >= -1 && lastIndex < facts.length
+      ? (lastIndex + 1) % facts.length
+      : 0;
+    localStorage.setItem(FACT_INDEX_KEY, String(nextIndex));
+    factText.textContent = facts[nextIndex];
+    factError.hidden = true;
+  } catch (error) {
+    factError.textContent = window.location.protocol === 'file:'
+      ? 'Moth facts need a local web server. Open this page using an http://localhost address instead of file://.'
+      : `Unable to load a moth fact: ${error.message}`;
+    factError.hidden = false;
+  }
+}
+
 function initializeExampleMoth() {
   if (!document.getElementById('moth-list') || localStorage.getItem(STORAGE_KEY) !== null) {
     return;
@@ -594,6 +633,7 @@ function setupMothNavigation() {
 }
 
 setupMothForm();
+setupFunFact();
 initializeExampleMoth();
 setupMothCollectionControls();
 renderMoths();
