@@ -512,16 +512,22 @@ function setupMothActions() {
 
   const errorMessage = document.getElementById('details-error');
   const mothId = new URLSearchParams(window.location.search).get('id');
+  const deleteDialog = document.getElementById('delete-confirmation-dialog');
 
   document.getElementById('edit-moth').addEventListener('click', () => {
     window.location.href = `add-moth.html?id=${encodeURIComponent(mothId)}`;
   });
 
   document.getElementById('delete-moth').addEventListener('click', () => {
-    if (!window.confirm('Are you sure you want to delete this moth?')) {
-      return;
-    }
+    deleteDialog.showModal();
+  });
 
+  document.getElementById('cancel-delete').addEventListener('click', () => {
+    deleteDialog.close();
+  });
+
+  document.getElementById('confirm-delete').addEventListener('click', () => {
+    deleteDialog.close();
     try {
       const moths = readMoths();
       const remainingMoths = moths.filter((moth) => moth.id !== mothId);
