@@ -76,12 +76,56 @@ function setupMothForm() {
 
   const errorMessage = document.getElementById('form-error');
   const submitButton = form.querySelector('button[type="submit"]');
+  const nameError = document.getElementById('name-error');
+  const colourError = document.getElementById('colour-error');
+  const wingspanError = document.getElementById('wingspan-error');
   const imageInput = form.elements.image;
   const imageLabel = document.querySelector('label[for="moth-image"]');
   const imagePreview = document.getElementById('moth-image-preview');
   const editingId = new URLSearchParams(window.location.search).get('id');
+  const homePageButton = document.getElementById('home-page-button');
+  const unsavedChangesDialog = document.getElementById('unsaved-changes-dialog');
   let savedImagePreview = '';
   let isSaving = false;
+  let isLeavingWithoutSaving = false;
+  let hasAttemptedSubmit = false;
+
+  function updateValidationMessages() {
+    const errors = window.MothLogic.validateMoth({
+      name: form.elements.name.value,
+      colour: form.elements.colour.value,
+      wingspan: form.elements.wingspan.value
+    });
+    const nameInvalid = errors.includes('name empty');
+    const colourInvalid = errors.includes('colour empty');
+    const wingspanInvalid = errors.includes('wingspan must be a positive number');
+
+    nameError.textContent = nameInvalid ? 'Required' : '';
+    nameError.hidden = !nameInvalid;
+    form.elements.name.setAttribute('aria-invalid', String(nameInvalid));
+
+    colourError.textContent = colourInvalid ? 'Required' : '';
+    colourError.hidden = !colourInvalid;
+    form.elements.colour.setAttribute('aria-invalid', String(colourInvalid));
+
+    wingspanError.textContent = wingspanInvalid
+      ? form.elements.wingspan.value.trim()
+        ? 'Must be a valid number greater than zero.'
+        : 'Required'
+      : '';
+    wingspanError.hidden = !wingspanInvalid;
+    form.elements.wingspan.setAttribute('aria-invalid', String(wingspanInvalid));
+
+    return errors;
+  }
+
+  [form.elements.name, form.elements.colour, form.elements.wingspan].forEach((field) => {
+    field.addEventListener('input', () => {
+      if (hasAttemptedSubmit) {
+        updateValidationMessages();
+      }
+    });
+  });
 
   imageInput.addEventListener('change', async () => {
     const imageFile = imageInput.files[0];
@@ -118,6 +162,8 @@ function setupMothForm() {
     document.title = 'Edit a Moth';
     document.getElementById('form-title').textContent = 'Edit a Moth';
     submitButton.textContent = 'Save Changes';
+    homePageButton.textContent = 'Back';
+    homePageButton.href = `moth-details.html?id=${encodeURIComponent(editingId)}`;
 
     try {
       const moth = readMoths().find((savedMoth) => savedMoth.id === editingId);
@@ -142,6 +188,52 @@ function setupMothForm() {
     }
   }
 
+  if (editingId !== null) {
+    const getFormState = () => {
+      const imageFile = imageInput.files[0];
+      return JSON.stringify([
+        form.elements.name.value,
+        form.elements.colour.value,
+        form.elements.wingspan.value,
+        form.elements.notes.value,
+        form.elements.favourite.checked,
+        imageFile ? [imageFile.name, imageFile.size, imageFile.lastModified, imageFile.type] : null
+      ]);
+    };
+    const initialFormState = getFormState();
+
+    homePageButton.addEventListener('click', (event) => {
+      if (getFormState() === initialFormState) {
+        return;
+      }
+
+      event.preventDefault();
+      unsavedChangesDialog.showModal();
+    });
+
+    document.getElementById('stay-editing').addEventListener('click', () => {
+      unsavedChangesDialog.close();
+    });
+
+    document.getElementById('discard-changes').addEventListener('click', () => {
+      unsavedChangesDialog.close();
+      isLeavingWithoutSaving = true;
+      window.location.href = homePageButton.href;
+    });
+
+    document.getElementById('save-changes').addEventListener('click', () => {
+      unsavedChangesDialog.close();
+      form.requestSubmit(submitButton);
+    });
+
+    window.addEventListener('beforeunload', (event) => {
+      if (getFormState() !== initialFormState && !isSaving && !isLeavingWithoutSaving) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    });
+  }
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (isSaving) {
@@ -149,15 +241,15 @@ function setupMothForm() {
     }
 
     errorMessage.textContent = '';
+    hasAttemptedSubmit = true;
     const name = form.elements.name.value.trim();
     const colour = form.elements.colour.value.trim();
     const wingspanText = form.elements.wingspan.value;
     const wingspan = Number(wingspanText);
     const notes = form.elements.notes.value;
-    const errors = window.MothLogic.validateMoth({ name, colour, wingspan: wingspanText });
+    const errors = updateValidationMessages();
 
     if (errors.length > 0) {
-      errorMessage.textContent = errors.join('; ');
       return;
     }
 

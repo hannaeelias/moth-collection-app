@@ -15,7 +15,9 @@
         <h1>Moth Collection</h1>
         <p>Digital journal for collecting and managing moths.</p>
       </div>
-      <img class="header-moth" src="logo-moth.png" alt="">
+      <a class="header-moth-link" href="index.html" aria-label="Moth collection homepage">
+        <img class="header-moth" src="logo-moth.png" alt="">
+      </a>
     </div>
   </header>
   <main class="add-moth-page">
@@ -29,15 +31,21 @@
       <div class="moth-form-fields">
         <div class="moth-form-field">
           <label for="moth-name">Name:</label>
-          <input type="text" id="moth-name" name="name" required>
+          <span class="required-indicator" aria-hidden="true">*</span>
+          <input type="text" id="moth-name" name="name" aria-describedby="name-error" required>
+          <p class="field-validation-message" id="name-error" role="alert" hidden></p>
         </div>
         <div class="moth-form-field">
           <label for="moth-colour">Colour:</label>
-          <input type="text" id="moth-colour" name="colour" required>
+          <span class="required-indicator" aria-hidden="true">*</span>
+          <input type="text" id="moth-colour" name="colour" aria-describedby="colour-error" required>
+          <p class="field-validation-message" id="colour-error" role="alert" hidden></p>
         </div>
         <div class="moth-form-field">
           <label for="moth-wingspan">Wingspan:</label>
-          <input type="number" id="moth-wingspan" name="wingspan" min="0.01" step="any" required>
+          <span class="required-indicator" aria-hidden="true">*</span>
+          <input type="number" id="moth-wingspan" name="wingspan" min="0.01" step="any" aria-describedby="wingspan-error" required>
+          <p class="field-validation-message" id="wingspan-error" role="alert" hidden></p>
         </div>
         <div class="moth-form-field favourite-field">
           <input type="checkbox" id="moth-favourite" name="favourite">
@@ -51,7 +59,16 @@
       <p class="form-error" id="form-error" role="alert" aria-live="polite"></p>
       <button class="create-moth-button" type="submit">Create</button>
     </form>
-    <a class="home-page-button" href="index.html">Home page</a>
+    <a class="home-page-button" id="home-page-button" href="index.html">Home page</a>
+    <dialog class="unsaved-changes-dialog" id="unsaved-changes-dialog" aria-labelledby="unsaved-changes-title">
+      <h2 id="unsaved-changes-title">Unsaved changes</h2>
+      <p>Save your changes before leaving, or discard them?</p>
+      <div class="unsaved-changes-actions">
+        <button type="button" id="stay-editing">Continue editing</button>
+        <button type="button" id="discard-changes">Discard changes</button>
+        <button type="button" id="save-changes">Save changes</button>
+      </div>
+    </dialog>
   </main>
 </body>
 </html>

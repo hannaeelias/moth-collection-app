@@ -59,6 +59,27 @@ body {
   transform: rotate(-18deg);
 }
 
+.header-moth-link {
+  display: block;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: clamp(90px, 20vw, 175px);
+  height: clamp(90px, 20vw, 150px);
+  margin-right: 1rem;
+}
+
+.header-moth-link .header-moth {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.header-moth-link:focus-visible {
+  outline: 2px solid var(--moth-dark);
+  outline-offset: 3px;
+}
+
 .collection-page {
   width: min(100% - 2rem, 900px);
   margin: 1.25rem auto 2rem;
@@ -299,6 +320,7 @@ body {
 }
 
 .moth-form-field {
+  position: relative;
   display: flex;
   min-height: 3.8rem;
   flex-direction: column;
@@ -307,10 +329,26 @@ body {
   background: var(--moth-inner);
 }
 
+.required-indicator {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.6rem;
+  color: var(--moth-dark);
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
 .moth-form-field label {
   color: var(--moth-dark);
   font-size: 1.35rem;
   font-weight: 900;
+}
+
+.field-validation-message {
+  margin: 0.1rem 0 0;
+  color: var(--moth-dark);
+  font-size: 0.75rem;
+  font-weight: 800;
 }
 
 .moth-form-field input:not([type="checkbox"]) {
@@ -420,6 +458,47 @@ body {
 .create-moth-button:focus-visible,
 .home-page-button:hover,
 .home-page-button:focus-visible {
+  background: var(--moth-muted);
+  color: var(--moth-background);
+}
+
+.unsaved-changes-dialog {
+  width: min(100% - 2rem, 32rem);
+  border: 0.6rem solid var(--moth-panel);
+  padding: 1.25rem;
+  background: var(--moth-background);
+  color: var(--moth-dark);
+  font: inherit;
+}
+
+.unsaved-changes-dialog::backdrop {
+  background: rgb(53 71 40 / 45%);
+}
+
+.unsaved-changes-dialog h2,
+.unsaved-changes-dialog p {
+  margin: 0 0 0.75rem;
+}
+
+.unsaved-changes-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.unsaved-changes-actions button {
+  border: 0;
+  padding: 0.55rem 0.8rem;
+  background: var(--moth-accent);
+  color: var(--moth-dark);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.unsaved-changes-actions button:hover,
+.unsaved-changes-actions button:focus-visible {
   background: var(--moth-muted);
   color: var(--moth-background);
 }
@@ -591,6 +670,11 @@ body {
   }
 
   .header-moth {
+    width: 76px;
+    height: 82px;
+  }
+
+  .header-moth-link {
     width: 76px;
     height: 82px;
   }
