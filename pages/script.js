@@ -429,6 +429,22 @@ function setupMothCollectionControls() {
     return;
   }
 
+  const sortOptions = Array.from(sortControl.options);
+  const updateSortLabels = () => {
+    const useCompactLabels = window.innerWidth <= 560;
+    sortOptions.forEach((option) => {
+      if (!option.dataset.fullLabel) {
+        option.dataset.fullLabel = option.textContent;
+      }
+
+      option.textContent = useCompactLabels && option.dataset.compactLabel
+        ? option.dataset.compactLabel
+        : option.dataset.fullLabel;
+    });
+  };
+
+  updateSortLabels();
+  window.addEventListener('resize', updateSortLabels);
   searchInput.addEventListener('input', renderMoths);
   sortControl.addEventListener('change', renderMoths);
 }
