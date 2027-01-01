@@ -78,11 +78,40 @@ function setupMothForm() {
   const submitButton = form.querySelector('button[type="submit"]');
   const imageInput = form.elements.image;
   const imageLabel = document.querySelector('label[for="moth-image"]');
+  const imagePreview = document.getElementById('moth-image-preview');
   const editingId = new URLSearchParams(window.location.search).get('id');
+  let savedImagePreview = '';
   let isSaving = false;
 
-  imageInput.addEventListener('change', () => {
-    imageLabel.textContent = imageInput.files[0] ? imageInput.files[0].name : 'Upload image file';
+  imageInput.addEventListener('change', async () => {
+    const imageFile = imageInput.files[0];
+    if (!imageFile) {
+      imageLabel.textContent = 'Upload image file';
+      imagePreview.src = savedImagePreview;
+      imagePreview.hidden = !savedImagePreview;
+      imageLabel.hidden = Boolean(savedImagePreview);
+      return;
+    }
+
+    imageLabel.hidden = true;
+    try {
+      const imageData = await readImage(imageFile);
+      if (imageInput.files[0] !== imageFile) {
+        return;
+      }
+
+      imagePreview.src = imageData;
+      imagePreview.alt = `Selected moth image: ${imageFile.name}`;
+      imagePreview.hidden = false;
+    } catch (error) {
+      if (imageInput.files[0] !== imageFile) {
+        return;
+      }
+
+      errorMessage.textContent = `Unable to preview image: ${error.message}`;
+      imageLabel.textContent = 'Upload image file';
+      imageLabel.hidden = !imagePreview.hidden;
+    }
   });
 
   if (editingId !== null) {
@@ -101,7 +130,11 @@ function setupMothForm() {
       form.elements.wingspan.value = String(moth.wingspan);
       form.elements.notes.value = moth.notes || '';
       form.elements.favourite.checked = moth.favourite;
-      document.getElementById('image-edit-help').hidden = false;
+      savedImagePreview = window.MothLogic.imageOrDefault(moth.image);
+      imagePreview.src = savedImagePreview;
+      imagePreview.alt = `Current image of ${moth.name}`;
+      imagePreview.hidden = false;
+      imageLabel.hidden = true;
     } catch (error) {
       errorMessage.textContent = `Unable to load moth for editing: ${error.message}`;
       submitButton.disabled = true;
@@ -361,11 +394,11 @@ function renderMothDetails() {
     document.getElementById('details-notes').textContent = moth.notes && moth.notes.trim()
       ? moth.notes
       : 'No notes added.';
-    document.getElementById('details-favourite').textContent = moth.favourite ? 'Yes' : 'No';
+    document.getElementById('details-favourite').textContent = moth.favourite ? '♥' : '♡';
 
     const dateAdded = document.getElementById('details-date-added');
     dateAdded.dateTime = moth.dateAdded;
-    dateAdded.textContent = new Date(moth.dateAdded).toLocaleDateString();
+    dateAdded.textContent = new Date(moth.dateAdded).toLocaleDateString('en-GB');
 
     const image = document.getElementById('details-image');
     image.src = window.MothLogic.imageOrDefault(moth.image);

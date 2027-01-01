@@ -4,36 +4,64 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Moth Details</title>
+  <link rel="stylesheet" href="style.css">
   <script src="moth-logic.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>Moth Details</h1>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-copy">
+        <h1>Moth Collection</h1>
+        <p>Digital journal for collecting and managing moths.</p>
+      </div>
+      <img class="header-moth" src="logo-moth.png" alt="">
+    </div>
+  </header>
+  <main class="details-page">
     <p id="details-error" role="alert" aria-live="polite" hidden></p>
     <section id="moth-details" aria-labelledby="details-name" hidden>
-      <h2 id="details-name"></h2>
-      <img id="details-image" alt="" hidden>
-      <dl>
-        <dt>Colour</dt>
-        <dd id="details-colour"></dd>
-        <dt>Wingspan</dt>
-        <dd id="details-wingspan"></dd>
-        <dt>Notes</dt>
-        <dd id="details-notes"></dd>
-        <dt>Favourite</dt>
-        <dd id="details-favourite"></dd>
-        <dt>Date added</dt>
-        <dd><time id="details-date-added"></time></dd>
-      </dl>
-      <button type="button" id="edit-moth">Edit</button>
-      <button type="button" id="delete-moth">Delete</button>
-      <nav id="moth-navigation" aria-label="Moth navigation" hidden>
-        <button type="button" id="previous-moth">Previous</button>
-        <button type="button" id="next-moth">Next</button>
+      <div class="details-panel">
+        <img class="details-image" id="details-image" alt="" hidden>
+        <dl class="details-fields">
+          <div class="details-field">
+            <dt>Name</dt>
+            <dd id="details-name"></dd>
+          </div>
+          <div class="details-field">
+            <dt>Colour</dt>
+            <dd id="details-colour"></dd>
+          </div>
+          <div class="details-field">
+            <dt>Wingspan</dt>
+            <dd><span id="details-wingspan"></span> mm</dd>
+          </div>
+          <div class="details-field details-favourite-field">
+            <dt class="visually-hidden">Favourite</dt>
+            <dd id="details-favourite"></dd>
+          </div>
+        </dl>
+        <div class="details-spotted">
+          <strong>Spotted at</strong>
+          <time id="details-date-added"></time>
+        </div>
+        <div class="details-notes">
+          <h2>Notes</h2>
+          <p id="details-notes"></p>
+        </div>
+      </div>
+      <nav class="details-actions" aria-label="Moth actions">
+        <div class="details-edit-actions">
+          <button type="button" id="edit-moth">Edit</button>
+          <button type="button" id="delete-moth">Delete</button>
+        </div>
+        <div class="details-navigation" id="moth-navigation" hidden>
+          <button type="button" id="previous-moth">Previous</button>
+          <button type="button" id="next-moth">Next</button>
+        </div>
+        <a class="details-home-button" href="index.html">homepage</a>
       </nav>
     </section>
-    <a href="index.html">Back to collection</a>
   </main>
 </body>
 </html>
