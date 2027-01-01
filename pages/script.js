@@ -482,7 +482,7 @@ async function setupFunFact() {
     factError.hidden = true;
   } catch (error) {
     factError.textContent = window.location.protocol === 'file:'
-      ? 'Moth facts need a local web server. Open this page using an http://localhost address instead of file://.'
+      ? 'Start the app following the instructions in the README to load moth facts.'
       : `Unable to load a moth fact: ${error.message}`;
     factError.hidden = false;
   }

@@ -202,6 +202,72 @@ function readScript() {
   return fs.readFileSync(path.join(__dirname, '../pages/script.js'), 'utf8');
 }
 
+function createFunFactLoader(fetchImplementation, protocol) {
+  const nodes = {
+    'fun-fact-text': { textContent: 'Loading a moth fact...', hidden: false },
+    'fun-fact-error': { textContent: '', hidden: true }
+  };
+  const storage = new Map();
+  const source = readScript();
+  const functionStart = source.indexOf('async function setupFunFact() {');
+  const functionEnd = source.indexOf('\nfunction initializeExampleMoth()', functionStart);
+  assert.notEqual(functionStart, -1);
+  assert.notEqual(functionEnd, -1);
+
+  const context = vm.createContext({
+    document: {
+      getElementById: (id) => nodes[id] || null
+    },
+    fetch: fetchImplementation,
+    localStorage: {
+      getItem: (key) => storage.has(key) ? storage.get(key) : null,
+      setItem: (key, value) => storage.set(key, value)
+    },
+    window: { location: { protocol } }
+  });
+  vm.runInContext(
+    `const FACT_INDEX_KEY = 'moth-fact-index';\n${source.slice(functionStart, functionEnd)}`,
+    context
+  );
+
+  return {
+    load: () => vm.runInContext('setupFunFact()', context),
+    nodes,
+    storage
+  };
+}
+
+test('loads and displays a moth fact from the facts file', async () => {
+  let requestedPath;
+  const loader = createFunFactLoader(async (path) => {
+    requestedPath = path;
+    return {
+      ok: true,
+      text: async () => '1. First moth fact.\n\n2. Second moth fact.'
+    };
+  }, 'http:');
+
+  await loader.load();
+
+  assert.equal(requestedPath, 'facts-moth.txt');
+  assert.equal(loader.nodes['fun-fact-text'].textContent, 'First moth fact.');
+  assert.equal(loader.nodes['fun-fact-error'].hidden, true);
+});
+
+test('explains that facts require a local server when file fetch fails', async () => {
+  const loader = createFunFactLoader(async () => {
+    throw new Error('Failed to fetch');
+  }, 'file:');
+
+  await loader.load();
+
+  assert.equal(
+    loader.nodes['fun-fact-error'].textContent,
+    'Moth facts need a local web server. Open this page using an http://localhost address instead of file://.'
+  );
+  assert.equal(loader.nodes['fun-fact-error'].hidden, false);
+});
+
 for (const editing of [false, true]) {
   test(`previews a newly selected image in ${editing ? 'edit' : 'create'} mode`, async () => {
     const { imageInput, imageLabel, imagePreview, changeHandler } = createImagePreviewForm(editing);
