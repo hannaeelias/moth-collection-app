@@ -8,6 +8,7 @@ Moth Collection is a collection where users can keep track of moths they have co
 The app should allow users to:
 
 - View their moth collection.
+- pagination voor moth collection.
 - Add a new moth.
 - Edit information about an existing moth.
 - Delete a moth from their collection.
@@ -43,6 +44,8 @@ Each moth should have:
 - Moths with the same name are allowed.
 - Notes are optional.
 - If no image is selected, a default image is used.
+- max 6 moth per pagina in collection.
+
 
 ## 5. Saving data
 
