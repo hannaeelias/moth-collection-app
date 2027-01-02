@@ -389,11 +389,6 @@ body {
   font: inherit;
 }
 
-.favourite-field {
-  position: relative;
-  min-height: 3.8rem;
-}
-
 .favourite-field input[type="checkbox"] {
   position: absolute;
   width: 1px;
@@ -536,10 +531,6 @@ body {
   margin: 1rem auto 2rem;
 }
 
-#moth-details {
-  background: transparent;
-}
-
 .details-panel {
   display: grid;
   grid-template-columns: 550px minmax(0, 1fr);
@@ -603,7 +594,6 @@ body {
 
 .details-spotted,
 .details-notes {
-  grid-column: 1 / -1;
   padding: 0.55rem 0.75rem;
   background: var(--moth-inner);
   font-weight: 900;
@@ -757,24 +747,7 @@ body {
   .moth-card-favourite {
     font-size: 1.9rem;
   }
-}
 
-@media (max-width: 850px) {
-  .details-panel {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "image"
-      "fields"
-      "spotted"
-      "notes";
-  }
-
-  .details-image {
-    justify-self: center;
-  }
-}
-
-@media (max-width: 560px) {
   .details-page {
     width: min(100% - 1rem, 900px);
     margin-top: 0.75rem;
@@ -794,5 +767,20 @@ body {
   .details-home-button {
     grid-column: 2;
     grid-row: 1;
+  }
+}
+
+@media (max-width: 850px) {
+  .details-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "image"
+      "fields"
+      "spotted"
+      "notes";
+  }
+
+  .details-image {
+    justify-self: center;
   }
 }
