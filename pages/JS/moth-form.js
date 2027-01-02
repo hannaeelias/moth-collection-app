@@ -56,7 +56,7 @@ export function setupMothForm() {
     });
     const nameInvalid = errors.includes('name empty');
     const colourInvalid = errors.includes('colour empty');
-    const wingspanInvalid = errors.includes('wingspan must be a positive number');
+    const wingspanInvalid = errors.includes('wingspan must be at least 0.01 mm');
 
     nameError.textContent = nameInvalid ? 'Required' : '';
     nameError.hidden = !nameInvalid;
@@ -66,10 +66,14 @@ export function setupMothForm() {
     colourError.hidden = !colourInvalid;
     form.elements.colour.setAttribute('aria-invalid', String(colourInvalid));
 
+    const wingspanValue = form.elements.wingspan.value.trim();
+    const numericWingspan = Number(wingspanValue);
     wingspanError.textContent = wingspanInvalid
-      ? form.elements.wingspan.value.trim()
-        ? 'Must be a valid number greater than zero.'
-        : 'Required'
+      ? !wingspanValue
+        ? 'Required'
+        : Number.isFinite(numericWingspan) && numericWingspan < 0.01
+          ? 'Must be at least 0.01 mm.'
+          : 'Enter a valid number of at least 0.01 mm.'
       : '';
     wingspanError.hidden = !wingspanInvalid;
     form.elements.wingspan.setAttribute('aria-invalid', String(wingspanInvalid));

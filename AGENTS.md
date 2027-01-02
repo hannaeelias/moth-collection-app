@@ -4,7 +4,7 @@ Moth Collection is a browser-based application for managing a personal collectio
 
 The application uses HTML, CSS and JavaScript. Collection data is stored in the browser using `localStorage`.
 
-The project specification is located at `docs/specificatie.md`. Follow this specification when making changes.
+The project specification is located at `docs/specification.md`. Follow this specification when making changes.
 
 
 ## Project structure
@@ -14,13 +14,13 @@ The project specification is located at `docs/specificatie.md`. Follow this spec
 - `LICENSE` – Project licence.
 - `AGENTS.md` – Instructions for working on the project.
 - `.github/skills/` – Custom Copilot skills.
-- `moth-bug-investigator/SKILL.md`
-- `docs/specificatie.md` – Application specification.
-- `beslissingen/` – Architecture and design decisions.
-- `bugs/` – Bug reports.
+- `.github/skills/moth-bug-investigator/SKILL.md`
+- `docs/specification.md` – Application specification.
+- `docs/beslissingen/` – Architecture and design decisions.
+- `docs/bugs/` – Bug reports.
 - `pages/` – Application pages, styling and assets.
-- `JS/` – JavaScript application logic.
-- `tests\moth-logic.test.js` – Automated tests.
+- `pages/JS/` – JavaScript application logic.
+- `tests/moth-logic.test.js` – Automated tests.
 
 
 ## Commands
@@ -28,7 +28,7 @@ The project specification is located at `docs/specificatie.md`. Follow this spec
 Run the automated tests with:
 
 ```bash
-node --test tests\moth-logic.test.js
+node --test tests/moth-logic.test.js
 ```
 
 Follow the startup instructions in `README.md` to run the application locally.

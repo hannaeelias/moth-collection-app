@@ -59,15 +59,15 @@ test('rejects an empty colour', () => {
   }), ['colour empty']);
 });
 
-test('rejects invalid or non-positive wingspans', () => {
-  for (const wingspan of ['', 'not a number', 0, -1, Infinity, true]) {
+test('rejects invalid or below-minimum wingspans', () => {
+  for (const wingspan of ['', 'not a number', 0, -1, 0.009, Infinity, true]) {
     const errors = MothLogic.validateMoth({
       name: 'Moth',
       colour: 'brown',
       wingspan
     });
 
-    assert.ok(errors.includes('wingspan must be a positive number'));
+    assert.ok(errors.includes('wingspan must be at least 0.01 mm'));
   }
 });
 
@@ -76,7 +76,7 @@ test('rejects an undefined wingspan', () => {
     name: 'Luna moth',
     colour: 'green',
     wingspan: undefined
-  }), ['wingspan must be a positive number']);
+  }), ['wingspan must be at least 0.01 mm']);
 });
 
 test('rejects a NaN wingspan', () => {
@@ -84,15 +84,31 @@ test('rejects a NaN wingspan', () => {
     name: 'Luna moth',
     colour: 'green',
     wingspan: NaN
-  }), ['wingspan must be a positive number']);
+  }), ['wingspan must be at least 0.01 mm']);
 });
 
-test('accepts a moth with a positive numeric wingspan', () => {
+test('accepts a moth with a numeric wingspan at or above the minimum', () => {
   assert.deepEqual(MothLogic.validateMoth({
     name: 'Luna moth',
     colour: 'green',
     wingspan: '12.5'
   }), []);
+});
+
+test('shows a minimum-specific error and does not save a below-minimum wingspan', async () => {
+  const harness = createMothFormHarness();
+  harness.formElements.name.value = 'Luna moth';
+  harness.formElements.colour.value = 'green';
+  harness.formElements.wingspan.value = '0.009';
+
+  try {
+    await harness.formHandlers.submit({ preventDefault() {} });
+
+    assert.equal(harness.nodes['wingspan-error'].textContent, 'Must be at least 0.01 mm.');
+    assert.equal(harness.storage.has('moths'), false);
+  } finally {
+    harness.restore();
+  }
 });
 
 test('accepts positive numeric wingspans at the input minimum and above', () => {

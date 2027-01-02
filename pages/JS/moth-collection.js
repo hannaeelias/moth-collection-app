@@ -71,7 +71,7 @@ export function renderMoths() {
       const dateAdded = document.createElement('time');
       dateAdded.className = 'moth-card-date';
       dateAdded.dateTime = moth.dateAdded;
-      dateAdded.textContent = `Date: ${new Date(moth.dateAdded).toLocaleDateString()}`;
+      dateAdded.textContent = `Date: ${new Date(moth.dateAdded).toLocaleDateString('en-GB')}`;
       info.append(dateAdded);
 
       const favourite = document.createElement('span');

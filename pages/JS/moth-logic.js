@@ -18,8 +18,8 @@ const MothLogic = {
     if (!colour) {
       errors.push('colour empty');
     }
-    if (!Number.isFinite(wingspan) || wingspan <= 0) {
-      errors.push('wingspan must be a positive number');
+    if (!Number.isFinite(wingspan) || wingspan < 0.01) {
+      errors.push('wingspan must be at least 0.01 mm');
     }
 
     return errors;
