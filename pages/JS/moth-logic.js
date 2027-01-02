@@ -1,4 +1,3 @@
-    
 const MothLogic = {
   validateMoth(moth) {
     const errors = [];
@@ -31,10 +30,4 @@ const MothLogic = {
   }
 };
 
-if (typeof window !== 'undefined') {
-  window.MothLogic = MothLogic;
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = MothLogic;
-}
+export default MothLogic;

@@ -1,9 +1,19 @@
-const test = require('node:test');
+const { before, test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const MothLogic = require('../pages/moth-logic.js');
+let MothLogic;
+let setupMothForm;
+let setupFunFact;
+
+before(async () => {
+  const [logicModule, formModule, collectionModule] = await Promise.all([
+    import('../pages/JS/moth-logic.js'),
+    import('../pages/JS/moth-form.js'),
+    import('../pages/JS/moth-collection.js')
+  ]);
+  MothLogic = logicModule.default;
+  setupMothForm = formModule.setupMothForm;
+  setupFunFact = collectionModule.setupFunFact;
+});
 
 test('rejects empty or whitespace-only names and colours', () => {
   const errors = MothLogic.validateMoth({
@@ -82,6 +92,28 @@ test('keeps an existing image filename', () => {
   assert.equal(MothLogic.imageOrDefault('lunar-moth.jpg'), 'lunar-moth.jpg');
 });
 
+function setBrowserGlobals(values) {
+  const previous = new Map();
+  for (const [name, value] of Object.entries(values)) {
+    previous.set(name, Object.getOwnPropertyDescriptor(globalThis, name));
+    Object.defineProperty(globalThis, name, {
+      configurable: true,
+      writable: true,
+      value
+    });
+  }
+
+  return () => {
+    for (const [name, descriptor] of previous) {
+      if (descriptor) {
+        Object.defineProperty(globalThis, name, descriptor);
+      } else {
+        delete globalThis[name];
+      }
+    }
+  };
+}
+
 function createImagePreviewForm(editing) {
   let changeHandler;
   const imageLabel = { textContent: 'Upload image file', hidden: false };
@@ -115,38 +147,55 @@ function createImagePreviewForm(editing) {
     'colour-error': { textContent: '', hidden: true },
     'wingspan-error': { textContent: '', hidden: true }
   };
+  const savedMoths = editing
+    ? [{
+        id: 'moth-to-edit',
+        image: 'old-image.png',
+        name: 'Luna moth',
+        colour: 'green',
+        wingspan: 12,
+        notes: '',
+        favourite: false,
+        dateAdded: '2026-01-01T00:00:00.000Z'
+      }]
+    : [];
 
   if (editing) {
-    const savedMoth = {
-      id: 'moth-to-edit',
-      image: 'old-image.png',
-      name: 'Luna moth',
-      colour: 'green',
-      wingspan: 12,
-      notes: '',
-      favourite: false,
-      dateAdded: '2026-01-01T00:00:00.000Z'
-    };
     nodes['form-title'] = { textContent: '' };
     nodes['home-page-button'] = { textContent: '', href: '', addEventListener() {} };
     nodes['unsaved-changes-dialog'] = { showModal() {}, close() {} };
     nodes['stay-editing'] = { addEventListener() {} };
     nodes['discard-changes'] = { addEventListener() {} };
     nodes['save-changes'] = { addEventListener() {} };
-    imageInput.addEventListener = (type, handler) => {
-      if (type === 'change') {
-        changeHandler = handler;
-      }
-    };
-
-    const context = createScriptContext(nodes, imageLabel, `?id=${savedMoth.id}`, [savedMoth]);
-    vm.runInContext(readScript(), context);
-    return { imageInput, imageLabel, imagePreview, changeHandler };
   }
 
-  const context = createScriptContext(nodes, imageLabel, '', []);
-  vm.runInContext(readScript(), context);
-  return { imageInput, imageLabel, imagePreview, changeHandler };
+  const restore = setBrowserGlobals({
+    document: {
+      title: '',
+      getElementById: (id) => nodes[id] || null,
+      querySelector: () => imageLabel
+    },
+    localStorage: {
+      getItem: () => JSON.stringify(savedMoths)
+    },
+    window: {
+      location: { search: editing ? '?id=moth-to-edit' : '', href: '' },
+      addEventListener() {}
+    },
+    FileReader: class TestFileReader {
+      addEventListener(type, handler) {
+        this[type] = handler;
+      }
+
+      readAsDataURL(file) {
+        this.result = file.dataUrl;
+        this.load();
+      }
+    }
+  });
+  setupMothForm();
+
+  return { imageInput, imageLabel, imagePreview, changeHandler, restore };
 }
 
 function createFormField(value) {
@@ -158,63 +207,13 @@ function createFormField(value) {
   };
 }
 
-function createScriptContext(nodes, imageLabel, search, moths) {
-  class TestFileReader {
-    addEventListener(type, handler) {
-      this[type] = handler;
-    }
-
-    readAsDataURL(file) {
-      this.result = file.dataUrl;
-      this.load();
-    }
-  }
-
-  return vm.createContext({
-    document: {
-      title: '',
-      getElementById: (id) => nodes[id] || null,
-      querySelector: () => imageLabel
-    },
-    localStorage: {
-      getItem: () => JSON.stringify(moths)
-    },
-    window: {
-      location: { search, href: '' },
-      MothLogic: {
-        imageOrDefault: (image) => image || 'base-moth.png',
-        validateMoth: () => []
-      },
-      addEventListener() {}
-    },
-    FileReader: TestFileReader,
-    URLSearchParams,
-    Date,
-    Math,
-    Number,
-    JSON,
-    Promise,
-    Error
-  });
-}
-
-function readScript() {
-  return fs.readFileSync(path.join(__dirname, '../pages/script.js'), 'utf8');
-}
-
 function createFunFactLoader(fetchImplementation, protocol) {
   const nodes = {
     'fun-fact-text': { textContent: 'Loading a moth fact...', hidden: false },
     'fun-fact-error': { textContent: '', hidden: true }
   };
   const storage = new Map();
-  const source = readScript();
-  const functionStart = source.indexOf('async function setupFunFact() {');
-  const functionEnd = source.indexOf('\nfunction initializeExampleMoth()', functionStart);
-  assert.notEqual(functionStart, -1);
-  assert.notEqual(functionEnd, -1);
-
-  const context = vm.createContext({
+  const restore = setBrowserGlobals({
     document: {
       getElementById: (id) => nodes[id] || null
     },
@@ -225,15 +224,12 @@ function createFunFactLoader(fetchImplementation, protocol) {
     },
     window: { location: { protocol } }
   });
-  vm.runInContext(
-    `const FACT_INDEX_KEY = 'moth-fact-index';\n${source.slice(functionStart, functionEnd)}`,
-    context
-  );
 
   return {
-    load: () => vm.runInContext('setupFunFact()', context),
+    load: setupFunFact,
     nodes,
-    storage
+    storage,
+    restore
   };
 }
 
@@ -247,11 +243,15 @@ test('loads and displays a moth fact from the facts file', async () => {
     };
   }, 'http:');
 
-  await loader.load();
+  try {
+    await loader.load();
 
-  assert.equal(requestedPath, 'facts-moth.txt');
-  assert.equal(loader.nodes['fun-fact-text'].textContent, 'First moth fact.');
-  assert.equal(loader.nodes['fun-fact-error'].hidden, true);
+    assert.equal(requestedPath, 'facts-moth.txt');
+    assert.equal(loader.nodes['fun-fact-text'].textContent, 'First moth fact.');
+    assert.equal(loader.nodes['fun-fact-error'].hidden, true);
+  } finally {
+    loader.restore();
+  }
 });
 
 test('explains that facts require a local server when file fetch fails', async () => {
@@ -259,30 +259,38 @@ test('explains that facts require a local server when file fetch fails', async (
     throw new Error('Failed to fetch');
   }, 'file:');
 
-  await loader.load();
+  try {
+    await loader.load();
 
-  assert.equal(
-    loader.nodes['fun-fact-error'].textContent,
-    'Moth facts need a local web server. Open this page using an http://localhost address instead of file://.'
-  );
-  assert.equal(loader.nodes['fun-fact-error'].hidden, false);
+    assert.equal(
+      loader.nodes['fun-fact-error'].textContent,
+      'Start the app following the instructions in the README to load moth facts.'
+    );
+    assert.equal(loader.nodes['fun-fact-error'].hidden, false);
+  } finally {
+    loader.restore();
+  }
 });
 
 for (const editing of [false, true]) {
   test(`previews a newly selected image in ${editing ? 'edit' : 'create'} mode`, async () => {
-    const { imageInput, imageLabel, imagePreview, changeHandler } = createImagePreviewForm(editing);
+    const { imageInput, imageLabel, imagePreview, changeHandler, restore } = createImagePreviewForm(editing);
     const imageFile = {
       name: 'new-moth.png',
       type: 'image/png',
       dataUrl: 'data:image/png;base64,new-moth'
     };
 
-    imageInput.files = [imageFile];
-    await changeHandler();
+    try {
+      imageInput.files = [imageFile];
+      await changeHandler();
 
-    assert.equal(imagePreview.src, imageFile.dataUrl);
-    assert.equal(imagePreview.alt, `Selected moth image: ${imageFile.name}`);
-    assert.equal(imagePreview.hidden, false);
-    assert.equal(imageLabel.hidden, true);
+      assert.equal(imagePreview.src, imageFile.dataUrl);
+      assert.equal(imagePreview.alt, `Selected moth image: ${imageFile.name}`);
+      assert.equal(imagePreview.hidden, false);
+      assert.equal(imageLabel.hidden, true);
+    } finally {
+      restore();
+    }
   });
 }
