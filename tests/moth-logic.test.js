@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 let MothLogic;
 let setupMothForm;
 let setupFunFact;
+let renderMoths;
+let setupCollectionPagination;
 
 before(async () => {
   const [logicModule, formModule, collectionModule] = await Promise.all([
@@ -13,6 +15,8 @@ before(async () => {
   MothLogic = logicModule.default;
   setupMothForm = formModule.setupMothForm;
   setupFunFact = collectionModule.setupFunFact;
+  renderMoths = collectionModule.renderMoths;
+  setupCollectionPagination = collectionModule.setupCollectionPagination;
 });
 
 test('rejects empty or whitespace-only names and colours', () => {
@@ -233,6 +237,61 @@ function createFunFactLoader(fetchImplementation, protocol) {
   };
 }
 
+function createCollectionPage(moths) {
+  function createElement() {
+    return {
+      children: [],
+      handlers: {},
+      append(...children) {
+        this.children.push(...children);
+      },
+      addEventListener(type, handler) {
+        this.handlers[type] = handler;
+      },
+      click() {
+        if (!this.disabled && this.handlers.click) {
+          this.handlers.click();
+        }
+      },
+      replaceChildren(...children) {
+        this.children = children;
+      },
+      setAttribute() {}
+    };
+  }
+
+  const mothList = createElement();
+  const previousButton = createElement();
+  const nextButton = createElement();
+  const pageCount = { textContent: '' };
+  const nodes = {
+    'moth-list': mothList,
+    'empty-state': { hidden: false },
+    'no-results': { hidden: true },
+    'list-error': { textContent: '' },
+    'moth-search': { value: '' },
+    'moth-sort': { value: 'name-asc' },
+    'collection-count': { textContent: '' },
+    'previous-page': previousButton,
+    'page-count': pageCount,
+    'next-page': nextButton
+  };
+  const restore = setBrowserGlobals({
+    document: {
+      getElementById: (id) => nodes[id] || null,
+      createElement
+    },
+    localStorage: {
+      getItem: () => JSON.stringify(moths)
+    }
+  });
+
+  setupCollectionPagination();
+  renderMoths();
+
+  return { mothList, previousButton, nextButton, pageCount, restore };
+}
+
 test('loads and displays a moth fact from the facts file', async () => {
   let requestedPath;
   const loader = createFunFactLoader(async (path) => {
@@ -251,6 +310,41 @@ test('loads and displays a moth fact from the facts file', async () => {
     assert.equal(loader.nodes['fun-fact-error'].hidden, true);
   } finally {
     loader.restore();
+  }
+});
+
+test('shows at most six moths per page and navigates between pages', () => {
+  const moths = Array.from({ length: 8 }, (_, index) => ({
+    id: `moth-${index + 1}`,
+    image: 'moth.png',
+    name: `Moth ${index + 1}`,
+    colour: 'brown',
+    wingspan: index + 1,
+    notes: '',
+    favourite: false,
+    dateAdded: '2027-01-01T00:00:00.000Z'
+  }));
+  const collection = createCollectionPage(moths);
+
+  try {
+    assert.equal(collection.mothList.children.length, 6);
+    assert.equal(collection.pageCount.textContent, 'Page 1 of 2');
+    assert.equal(collection.previousButton.disabled, true);
+    assert.equal(collection.nextButton.disabled, false);
+
+    collection.nextButton.click();
+
+    assert.equal(collection.mothList.children.length, 2);
+    assert.equal(collection.pageCount.textContent, 'Page 2 of 2');
+    assert.equal(collection.previousButton.disabled, false);
+    assert.equal(collection.nextButton.disabled, true);
+
+    collection.previousButton.click();
+
+    assert.equal(collection.mothList.children.length, 6);
+    assert.equal(collection.pageCount.textContent, 'Page 1 of 2');
+  } finally {
+    collection.restore();
   }
 });
 

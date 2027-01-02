@@ -9,12 +9,14 @@ async function initializePage() {
       initializeExampleMoth,
       renderMoths,
       setupAddMothButton,
+      setupCollectionPagination,
       setupFunFact,
       setupMothCollectionControls
     } = await import('./moth-collection.js');
     setupFunFact();
     initializeExampleMoth();
     setupMothCollectionControls();
+    setupCollectionPagination();
     renderMoths();
     setupAddMothButton();
   }

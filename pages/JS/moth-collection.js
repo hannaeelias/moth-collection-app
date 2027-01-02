@@ -2,6 +2,9 @@ import { STORAGE_KEY, readMoths, createUniqueId } from './moth-data.js';
 import MothLogic from './moth-logic.js';
 
 const FACT_INDEX_KEY = 'moth-fact-index';
+const PAGE_SIZE = 6;
+let currentPage = 1;
+let totalPages = 1;
 
 export function renderMoths() {
   const mothList = document.getElementById('moth-list');
@@ -25,8 +28,14 @@ export function renderMoths() {
     const displayedMoths = sortMoths(filteredMoths, sortOrder);
     noResults.hidden = moths.length === 0 || filteredMoths.length > 0;
     document.getElementById('collection-count').textContent = `${displayedMoths.length} moth${displayedMoths.length === 1 ? '' : 's'}`;
+    totalPages = Math.max(1, Math.ceil(displayedMoths.length / PAGE_SIZE));
+    currentPage = Math.min(currentPage, totalPages);
+    document.getElementById('page-count').textContent = `Page ${currentPage} of ${totalPages}`;
+    document.getElementById('previous-page').disabled = currentPage === 1;
+    document.getElementById('next-page').disabled = currentPage === totalPages;
+    const pageStart = (currentPage - 1) * PAGE_SIZE;
 
-    displayedMoths.forEach((moth) => {
+    displayedMoths.slice(pageStart, pageStart + PAGE_SIZE).forEach((moth) => {
       const listItem = document.createElement('li');
       const link = document.createElement('a');
       link.className = 'moth-card';
@@ -141,8 +150,36 @@ export function setupMothCollectionControls() {
 
   updateSortLabels();
   window.addEventListener('resize', updateSortLabels);
-  searchInput.addEventListener('input', renderMoths);
-  sortControl.addEventListener('change', renderMoths);
+  searchInput.addEventListener('input', () => {
+    currentPage = 1;
+    renderMoths();
+  });
+  sortControl.addEventListener('change', () => {
+    currentPage = 1;
+    renderMoths();
+  });
+}
+
+export function setupCollectionPagination() {
+  const previousButton = document.getElementById('previous-page');
+  const nextButton = document.getElementById('next-page');
+  if (!previousButton || !nextButton) {
+    return;
+  }
+
+  currentPage = 1;
+  previousButton.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      renderMoths();
+    }
+  });
+  nextButton.addEventListener('click', () => {
+    if (currentPage < totalPages) {
+      currentPage += 1;
+      renderMoths();
+    }
+  });
 }
 
 export async function setupFunFact() {

@@ -247,6 +247,37 @@ body {
   line-height: 1;
 }
 
+.collection-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.collection-pagination button {
+  border: 0;
+  padding: 0.55rem 0.9rem;
+  background: var(--moth-accent);
+  color: var(--moth-dark);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.collection-pagination button:disabled {
+  background: var(--moth-panel);
+  color: var(--moth-muted);
+  cursor: not-allowed;
+}
+
+#page-count {
+  min-width: 6rem;
+  color: var(--moth-dark);
+  font-weight: 900;
+  text-align: center;
+}
+
 #add-moth {
   display: block;
   margin: 0.65rem 0 0 auto;
