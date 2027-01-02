@@ -6,7 +6,6 @@ The application uses HTML, CSS and JavaScript. Collection data is stored in the 
 
 The project specification is located at `docs/specificatie.md`. Follow this specification when making changes.
 
-## Project structure
 
 ## Project structure
 
@@ -16,13 +15,12 @@ The project specification is located at `docs/specificatie.md`. Follow this spec
 - `AGENTS.md` – Instructions for working on the project.
 - `.github/skills/` – Custom Copilot skills.
 - `moth-bug-investigator/SKILL.md`
-- `docs/` – Project documentation.
-- `specification.md` – Application specification.
+- `docs/specificatie.md` – Application specification.
 - `beslissingen/` – Architecture and design decisions.
 - `bugs/` – Bug reports.
 - `pages/` – Application pages, styling and assets.
 - `JS/` – JavaScript application logic.
-- `moth-logic.test.js` – Automated tests.
+- `tests\moth-logic.test.js` – Automated tests.
 
 
 ## Commands
