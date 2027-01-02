@@ -13,6 +13,7 @@ export function setupMothForm() {
   const colourError = document.getElementById('colour-error');
   const wingspanError = document.getElementById('wingspan-error');
   const imageInput = form.elements.image;
+  const dateAddedField = form.elements.dateAdded;
   const imageLabel = document.querySelector('label[for="moth-image"]');
   const imagePreview = document.getElementById('moth-image-preview');
   const editingId = new URLSearchParams(window.location.search).get('id');
@@ -22,6 +23,30 @@ export function setupMothForm() {
   let isSaving = false;
   let isLeavingWithoutSaving = false;
   let hasAttemptedSubmit = false;
+
+  function getCurrentDateValue() {
+    const today = new Date();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${today.getFullYear()}-${month}-${day}`;
+  }
+
+  function getDateValue(timestamp) {
+    const date = new Date(timestamp);
+    if (!Number.isFinite(date.getTime())) {
+      return getCurrentDateValue();
+    }
+
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
+  }
+
+  function getDateTimestamp(value) {
+    return new Date(`${value}T00:00:00`).toISOString();
+  }
+
+  dateAddedField.value = getCurrentDateValue();
 
   function updateValidationMessages() {
     const errors = MothLogic.validateMoth({
@@ -109,6 +134,7 @@ export function setupMothForm() {
       form.elements.wingspan.value = String(moth.wingspan);
       form.elements.notes.value = moth.notes || '';
       form.elements.favourite.checked = moth.favourite;
+      dateAddedField.value = getDateValue(moth.dateAdded);
       savedImagePreview = MothLogic.imageOrDefault(moth.image);
       imagePreview.src = savedImagePreview;
       imagePreview.alt = `Current image of ${moth.name}`;
@@ -128,6 +154,7 @@ export function setupMothForm() {
         form.elements.name.value,
         form.elements.colour.value,
         form.elements.wingspan.value,
+        dateAddedField.value,
         form.elements.notes.value,
         form.elements.favourite.checked,
         imageFile ? [imageFile.name, imageFile.size, imageFile.lastModified, imageFile.type] : null
@@ -179,6 +206,7 @@ export function setupMothForm() {
     const colour = form.elements.colour.value.trim();
     const wingspanText = form.elements.wingspan.value;
     const wingspan = Number(wingspanText);
+    const dateAdded = getDateTimestamp(dateAddedField.value || getCurrentDateValue());
     const notes = form.elements.notes.value;
     const errors = updateValidationMessages();
 
@@ -213,6 +241,7 @@ export function setupMothForm() {
           colour,
           wingspan,
           notes,
+          dateAdded,
           favourite: form.elements.favourite.checked
         };
       } else {
@@ -224,7 +253,7 @@ export function setupMothForm() {
           wingspan,
           notes,
           favourite: form.elements.favourite.checked,
-          dateAdded: new Date().toISOString()
+          dateAdded
         });
       }
 

@@ -159,6 +159,7 @@ function createImagePreviewForm(editing) {
     name: createFormField(''),
     colour: createFormField(''),
     wingspan: createFormField(''),
+    dateAdded: createFormField(''),
     notes: createFormField(''),
     favourite: createFormField('')
   };
@@ -235,6 +236,12 @@ function createFormField(value) {
   };
 }
 
+function localDateValue(date = new Date()) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 function createStoredMoth(id, overrides = {}) {
   return {
     id,
@@ -266,6 +273,7 @@ function createMothFormHarness({ moths = null, editingId = null } = {}) {
     name: createFormField(''),
     colour: createFormField(''),
     wingspan: createFormField(''),
+    dateAdded: createFormField(''),
     notes: createFormField(''),
     favourite: createFormField('')
   };
@@ -348,21 +356,30 @@ test('invalid form submission shows field errors and leaves stored moths unchang
   }
 });
 
+test('new moth date defaults to the current local date', () => {
+  const harness = createMothFormHarness();
+
+  try {
+    assert.equal(harness.formElements.dateAdded.value, localDateValue());
+  } finally {
+    harness.restore();
+  }
+});
+
 test('creating a moth preserves saved records and records its own unique ID and date', async () => {
   const existingMoths = [createStoredMoth('new-moth-id')];
   const harness = createMothFormHarness({ moths: existingMoths });
   harness.formElements.name.value = 'Luna moth';
   harness.formElements.colour.value = 'green';
   harness.formElements.wingspan.value = '0.01';
+  harness.formElements.dateAdded.value = '2026-07-14';
   harness.formElements.favourite.checked = true;
-  const startedAt = Date.now();
 
   try {
     await harness.formHandlers.submit({ preventDefault() {} });
 
     const savedMoths = JSON.parse(harness.storage.get('moths'));
     const createdMoth = savedMoths[1];
-    const dateAdded = Date.parse(createdMoth.dateAdded);
 
     assert.equal(savedMoths.length, 2);
     assert.deepEqual(savedMoths[0], existingMoths[0]);
@@ -371,37 +388,40 @@ test('creating a moth preserves saved records and records its own unique ID and 
     assert.equal(createdMoth.name, 'Luna moth');
     assert.equal(createdMoth.colour, 'green');
     assert.equal(createdMoth.wingspan, 0.01);
+    assert.equal(createdMoth.dateAdded, new Date('2026-07-14T00:00:00').toISOString());
     assert.equal(createdMoth.image, 'base-moth.png');
     assert.equal(createdMoth.notes, '');
     assert.equal(createdMoth.favourite, true);
-    assert.ok(dateAdded >= startedAt && dateAdded <= Date.now());
     assert.equal(harness.window.location.href, 'index.html');
   } finally {
     harness.restore();
   }
 });
 
-test('editing a moth preserves its ID, added date, image, and other moth records', async () => {
+test('editing a moth preserves its ID and other records while updating its date', async () => {
   const mothToEdit = createStoredMoth('moth-to-edit');
   const otherMoth = createStoredMoth('other-moth', { name: 'Other moth' });
   const harness = createMothFormHarness({
     moths: [mothToEdit, otherMoth],
     editingId: mothToEdit.id
   });
+  const originalDateFieldValue = harness.formElements.dateAdded.value;
   harness.formElements.name.value = 'Updated luna moth';
   harness.formElements.colour.value = 'blue';
   harness.formElements.wingspan.value = '22';
+  harness.formElements.dateAdded.value = '2025-11-17';
   harness.formElements.notes.value = 'Found at dusk';
   harness.formElements.favourite.checked = true;
 
   try {
+    assert.equal(originalDateFieldValue, localDateValue(new Date(mothToEdit.dateAdded)));
     await harness.formHandlers.submit({ preventDefault() {} });
 
     const savedMoths = JSON.parse(harness.storage.get('moths'));
     assert.equal(savedMoths.length, 2);
     assert.deepEqual(savedMoths[1], otherMoth);
     assert.equal(savedMoths[0].id, mothToEdit.id);
-    assert.equal(savedMoths[0].dateAdded, mothToEdit.dateAdded);
+    assert.equal(savedMoths[0].dateAdded, new Date('2025-11-17T00:00:00').toISOString());
     assert.equal(savedMoths[0].image, mothToEdit.image);
     assert.equal(savedMoths[0].name, 'Updated luna moth');
     assert.equal(savedMoths[0].colour, 'blue');

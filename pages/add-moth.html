@@ -41,10 +41,17 @@
           <p class="field-validation-message" id="colour-error" role="alert" hidden></p>
         </div>
         <div class="moth-form-field">
-          <label for="moth-wingspan">Wingspan:</label>
+          <label for="moth-wingspan">Wingspan: </label>
           <span class="required-indicator" aria-hidden="true">*</span>
-          <input type="number" id="moth-wingspan" name="wingspan" min="0.01" step="any" aria-describedby="wingspan-error" required>
+          <div class="wingspan-input">
+            <input type="number" id="moth-wingspan" name="wingspan" min="0.01" step="any" aria-describedby="wingspan-unit wingspan-error" required>
+            <span id="wingspan-unit">mm</span>
+          </div>
           <p class="field-validation-message" id="wingspan-error" role="alert" hidden></p>
+        </div>
+        <div class="moth-form-field">
+          <label for="moth-date-added">Date added:</label>
+          <input type="date" id="moth-date-added" name="dateAdded">
         </div>
         <div class="moth-form-field favourite-field">
           <input type="checkbox" id="moth-favourite" name="favourite">

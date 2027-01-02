@@ -32,7 +32,7 @@ Each moth should have:
 - Colour
 - Wingspan
 - Favourite status
-- Date added (automatically set when the moth is created and unchanged when edited)
+- Date added (defaults to the current date and can be selected or edited)
 - Notes
 
 ## 4. Rules
@@ -44,6 +44,7 @@ Each moth should have:
 - Moths with the same name are allowed.
 - Notes are optional.
 - If no image is selected, a default image is used.
+- The date added defaults to the current date and can be changed by the user.
 - max 6 moth per pagina in collection.
 
 
